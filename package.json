@@ -1,0 +1,12 @@
+{
+  "name": "crud-usuarios",
+  "version": "1.0.0",
+  "description": "CRUD de usuarios e enderecos",
+  "main": "main.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node main.mjs"
+  },
+  "author": "Seu Nome",
+  "license": "ISC"
+}

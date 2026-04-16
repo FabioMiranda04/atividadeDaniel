@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRUD Contatos</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Top Navigation Tabs -->
+  <div class="nav-tabs-custom">
+    <div class="nav-item active">Contatos</div>
+    <div class="nav-item">Endereços</div>
+    <div class="nav-item">Relatórios</div>
+  </div>
+
+  <div class="container mt-4">
+    <!-- Alerta global -->
+    <div id="alerta" class="alert d-none shadow-sm" role="alert"></div>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center page-header">
+      <div>
+        <h1 class="page-title">Gestão de Contatos</h1>
+        <p class="page-subtitle">Cadastro e controle centralizado de contatos e endereços</p>
+      </div>
+      <button class="btn btn-primary-custom" type="button" data-bs-toggle="collapse" data-bs-target="#collapseForm"
+        aria-expanded="false" aria-controls="collapseForm">
+        <i class="fas fa-plus"></i> Novo Contato
+      </button>
+    </div>
+
+    <!-- Filtro Visual Simulando a Imagem -->
+    <div class="filter-strip d-flex gap-3 align-items-end">
+      <div class="flex-grow-1">
+        <label class="form-label text-muted mb-1" style="font-size: 0.75rem;">Buscar</label>
+        <input type="text" class="form-control filter-input" placeholder="Nome ou E-mail do contato">
+      </div>
+      <div style="width: 200px;">
+        <label class="form-label text-muted mb-1" style="font-size: 0.75rem;">Status</label>
+        <select class="form-select filter-input">
+          <option>Escolha uma opção...</option>
+        </select>
+      </div>
+      <div style="width: 200px;">
+        <label class="form-label text-muted mb-1" style="font-size: 0.75rem;">Prioridade</label>
+        <select class="form-select filter-input">
+          <option>Escolha uma opção...</option>
+        </select>
+      </div>
+      <button class="btn btn-clear">
+        <i class="fas fa-filter"></i> Limpar
+      </button>
+    </div>
+
+    <!-- Formulário Collapse -->
+    <div class="collapse mb-4" id="collapseForm">
+      <div class="card-custom p-4 border-primary border-top border-4">
+        <h5 class="mb-3 text-primary fw-bold"><i class="fas fa-user-edit me-2"></i>Formulário de Contato</h5>
+        <form id="form-contato" onsubmit="salvarContato(this); return false;">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Nome Completo</label>
+              <input type="text" class="form-control" name="nome" placeholder="Ex: João da Silva" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">E-mail</label>
+              <input type="email" class="form-control" name="email" placeholder="email@exemplo.com" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Telefone</label>
+              <input type="tel" class="form-control" name="telefone" placeholder="(00) 00000-0000" />
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <button type="reset" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#collapseForm"
+              onclick="delete this.form.dataset.editId">Cancelar</button>
+            <button type="submit" class="btn btn-primary-custom">Salvar Contato</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tabela de Contatos -->
+    <div class="card-custom mb-5">
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome do Contato</th>
+              <th>E-mail</th>
+              <th>Telefone</th>
+              <th>Qtd End.</th>
+              <th>Status</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-contatos">
+            <!-- Renderizado via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SEÇÃO ENDEREÇOS -->
+    <div id="secao-enderecos" class="d-none mb-5">
+      <div style="border-top: 2px dashed #cbd5e1; margin: 3rem 0;"></div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="page-title fs-4" id="titulo-enderecos">Endereços do Contato</h3>
+      </div>
+
+      <!-- Tabela Endereços -->
+      <div class="card-custom mb-4">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead style="background-color: var(--text-dark);">
+              <tr>
+                <th>CEP</th>
+                <th>Logradouro</th>
+                <th>Bairro</th>
+                <th>Cidade</th>
+                <th>UF</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-enderecos">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Formulário Endereço -->
+      <div class="card-custom p-4 bg-light border-0 shadow-sm mt-3">
+        <h6 class="mb-3 fw-bold text-muted"><i class="fas fa-map-marker-alt me-2"></i>Adicionar Novo Endereço</h6>
+        <form id="form-endereco" onsubmit="salvarEndereco(this); return false;">
+          <div class="row g-3">
+            <div class="col-md-2">
+              <label class="form-label">CEP</label>
+              <input name="cep" class="form-control" placeholder="00000-000" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Logradouro</label>
+              <input name="logradouro" class="form-control" placeholder="Rua, Avenida..." required />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Número</label>
+              <input name="numero" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Complemento</label>
+              <input name="complemento" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Bairro</label>
+              <input name="bairro" class="form-control" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Cidade</label>
+              <input name="cidade" class="form-control" required />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">UF</label>
+              <input name="uf" maxlength="2" class="form-control text-uppercase" placeholder="SP" required />
+            </div>
+          </div>
+          <div class="mt-4 text-end">
+            <button type="submit" class="btn btn-dark"><i class="fas fa-save me-2"></i>Adicionar Endereço</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS (needed for collapse) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="main.mjs"></script>
+</body>
+
+</html>
